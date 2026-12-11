@@ -26,3 +26,8 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+/MEMO
+/memo
+*.BK
+*.DEF
+*.OLD
