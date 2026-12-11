@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 
+// クローズドなアプリのため、トップ画面は表示しない（関係者は /admin からログイン）
 Route::get('/', function () {
-    return view('welcome');
+    abort(404);
 });
