@@ -73,6 +73,15 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // 外部フォームのログ受信API（/api/form）の受信記録
+        'form' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/form.log'),
+            'level' => 'debug',
+            'days' => 90,
+            'replace_placeholders' => true,
+        ],
+
         'slack' => [
             'driver' => 'slack',
             'url' => env('LOG_SLACK_WEBHOOK_URL'),
