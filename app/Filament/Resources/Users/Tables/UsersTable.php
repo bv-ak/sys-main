@@ -45,6 +45,17 @@ class UsersTable
                     ->boolean()
                     ->sortable(),
 
+                IconColumn::make('has_email_authentication')
+                    ->label('2段階認証')
+                    ->boolean() // 設定済み：緑の✓／未設定：赤の✗
+                    ->sortable(),
+
+                TextColumn::make('last_login_at')
+                    ->label('最終ログイン')
+                    ->dateTime('Y/m/d H:i')
+                    ->placeholder('未ログイン')
+                    ->sortable(),
+
                 TextColumn::make('created_at')
                     ->label('作成日')
                     ->dateTime('Y/m/d H:i')

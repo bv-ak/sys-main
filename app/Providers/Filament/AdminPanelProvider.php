@@ -2,6 +2,10 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\EmailAuthentication; // 再送時に入力欄を空にする版
+use App\Filament\Auth\Login;
+use App\Notifications\VerifyEmailAuthenticationCode;
+use App\Services\SettingService;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -27,7 +31,17 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login(Login::class) // 認証コード画面に「ログイン画面に戻る」を追加したログイン画面
+            ->profile(isSimple: false) // プロフィール画面（2段階認証の設定・パスワード変更）。管理画面内に表示し、左メニューから戻れるようにする
+            ->multiFactorAuthentication(
+                [
+                    EmailAuthentication::make()
+                        ->codeExpiryMinutes(10) // コードの有効期限（標準は4分）
+                        ->codeNotification(VerifyEmailAuthenticationCode::class), // キューを使わず即時送信
+                ],
+                // 全員必須にするか（システム設定「セキュリティ」で切替、初期値OFF）
+                isRequired: fn (): bool => (bool) SettingService::get('security.mfa_required', false),
+            )
             ->colors([
                 'primary' => Color::Amber,
             ])
