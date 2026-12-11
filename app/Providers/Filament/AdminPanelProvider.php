@@ -32,6 +32,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login(Login::class) // 認証コード画面に「ログイン画面に戻る」を追加したログイン画面
+            ->passwordReset() // ログイン画面に「パスワードをお忘れですか？」（メールで再設定リンクを送信）
             ->profile(isSimple: false) // プロフィール画面（2段階認証の設定・パスワード変更）。管理画面内に表示し、左メニューから戻れるようにする
             ->multiFactorAuthentication(
                 [
