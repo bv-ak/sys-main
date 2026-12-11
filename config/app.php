@@ -65,7 +65,15 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'Asia/Tokyo'),
+
+    /*
+    | コピーライト・バージョン（ダッシュボードのフッターに表示）
+    */
+
+    'copyright' => env('APP_COPYRIGHT', ''),
+
+    'version' => env('APP_VERSION', ''),
 
     /*
     |--------------------------------------------------------------------------

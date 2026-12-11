@@ -31,6 +31,9 @@ class LogAuthentication
         DB::table('users')
             ->where('id', $event->user->getAuthIdentifier())
             ->update(['last_login_at' => now()]);
+
+        // 今回のログイン時刻（ダッシュボードの「前回のログイン」で今回分を除くため）
+        session()->put('login_logged_at', now()->format('Y-m-d H:i:s'));
     }
 
     public function handleFailed(Failed $event): void
