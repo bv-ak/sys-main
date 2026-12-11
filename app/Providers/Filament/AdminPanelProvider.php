@@ -14,6 +14,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -42,6 +43,11 @@ class AdminPanelProvider extends PanelProvider
                 ],
                 // 全員必須にするか（システム設定「セキュリティ」で切替、初期値OFF）
                 isRequired: fn (): bool => (bool) SettingService::get('security.mfa_required', false),
+            )
+            ->sidebarCollapsibleOnDesktop() // 左メニューを開閉（閉じるとアイコンのみ・マウスでメニュー名表示）
+            ->renderHook( // 左メニュー最上部に「MENU ＜」の見出しと開閉ボタン
+                PanelsRenderHook::SIDEBAR_NAV_START,
+                fn (): string => view('filament.sidebar-menu-heading')->render(),
             )
             ->colors([
                 'primary' => Color::Amber,
