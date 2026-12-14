@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\FormLog;
+use App\Services\PersonalDataMasker;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\RateLimiter;
  * - api_key を .env の API_KEY_FIT と照合
  * - 同じ ip からの送信は 60 秒に 1 回まで
  * - 受信状況は storage/logs/form-YYYY-MM-DD.log にも記録
+ * - 名前・メールアドレスはマスクしてから保存・ログ記録（DB列・payload・ファイルログ）
  */
 class FormApiController extends Controller
 {
@@ -75,10 +77,22 @@ class FormApiController extends Controller
                 : $this->limited($value, self::MAX_LENGTH);
         }
 
+        // 個人情報のマスク（DB列・payload・ファイルログすべて）
+        $data['sender_name'] = PersonalDataMasker::name($data['sender_name']);
+        $data['email'] = PersonalDataMasker::email($data['email']);
+
+        $payload = $request->except('api_key');
+        if (array_key_exists('sender_name', $payload)) {
+            $payload['sender_name'] = $data['sender_name'];
+        }
+        if (array_key_exists('email', $payload)) {
+            $payload['email'] = $data['email'];
+        }
+
         $formLog = FormLog::create($data + [
             'ip' => $ip,
             'remote_ip' => $remoteIp,
-            'payload' => $request->except('api_key'),
+            'payload' => $payload,
         ]);
 
         $log->info('保存', ['id' => $formLog->id, 'ip' => $ip] + $data);
